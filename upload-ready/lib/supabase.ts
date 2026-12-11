@@ -1,8 +1,15 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+const DEFAULT_SUPABASE_URL = "https://zxvieojhrsoshxcxetai.supabase.co";
+const DEFAULT_SUPABASE_KEY = "sb_publishable_IclL8zE10PiTk6X2nWurrg_ud8MX2kA";
+
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 const supabaseUrl =
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://zxvieojhrsoshxcxetai.supabase.co";
-const supabaseAnonKey =
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_IclL8zE10PiTk6X2nWurrg_ud8MX2kA";
+  rawUrl && (rawUrl.startsWith("https://") || rawUrl.startsWith("http://"))
+    ? rawUrl
+    : DEFAULT_SUPABASE_URL;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() || DEFAULT_SUPABASE_KEY;
+
+export const supabase: SupabaseClient = createClient(supabaseUrl, supabaseAnonKey);
