@@ -33,26 +33,22 @@ export default function HomePage() {
 
   useEffect(() => {
     async function loadSettings() {
-      const { data, error } = await supabase
+      const { data } = await supabase
         .from("exam_settings")
         .select("*")
         .eq("id", "default")
         .maybeSingle();
 
-      if (!error && data) {
+      if (data) {
         setSettings({
-          masjidName: data.masjid_name?.trim() || DEFAULT_SETTINGS.masjidName,
-          courseName: data.course_name?.trim() || DEFAULT_SETTINGS.courseName,
-          heading: data.heading?.trim() || DEFAULT_SETTINGS.heading,
+          masjidName: data.masjid_name || DEFAULT_SETTINGS.masjidName,
+          courseName: data.course_name || DEFAULT_SETTINGS.courseName,
+          heading: data.heading || DEFAULT_SETTINGS.heading,
           totalMarks: Number(data.total_marks) || DEFAULT_SETTINGS.totalMarks,
-          passingMarks:
-            data.passing_marks !== null && data.passing_marks !== undefined
-              ? Number(data.passing_marks)
-              : DEFAULT_SETTINGS.passingMarks,
+          passingMarks: Number(data.passing_marks) ?? DEFAULT_SETTINGS.passingMarks,
         });
       }
     }
-
     loadSettings();
   }, []);
 
@@ -60,104 +56,64 @@ export default function HomePage() {
     e.preventDefault();
     setErrorMsg("");
 
-    const cleanName = fullName.trim();
-    const cleanFather = fatherName.trim();
     const cleanPhone = phone.trim();
-    const cleanAddress = address.trim();
-
-    if (!cleanName || !cleanFather || !cleanPhone || !cleanAddress) {
+    if (!fullName.trim() || !fatherName.trim() || !cleanPhone || !address.trim()) {
       setErrorMsg("Please fill out all required fields.");
       return;
     }
 
     setSubmitting(true);
 
-    try {
-      const activeMasjid = settings.masjidName.trim() || DEFAULT_SETTINGS.masjidName;
-      const activeCourse = settings.courseName.trim() || DEFAULT_SETTINGS.courseName;
+    const studentId = `stu_${Date.now()}`;
+    const activeMasjid = settings.masjidName.trim() || DEFAULT_SETTINGS.masjidName;
+    const activeCourse = settings.courseName.trim() || DEFAULT_SETTINGS.courseName;
 
-      const { data: existingStudent, error: findError } = await supabase
-        .from("students")
-        .select("id")
-        .eq("phone", cleanPhone)
-        .maybeSingle();
+    const { error } = await supabase.from("students").upsert(
+      {
+        id: studentId,
+        full_name: fullName.trim(),
+        father_name: fatherName.trim(),
+        phone: cleanPhone,
+        address: address.trim(),
+        masjid_name: activeMasjid,
+        course_name: activeCourse,
+        marks: null,
+        total_marks: settings.totalMarks,
+        test_completed: false,
+      },
+      { onConflict: "phone" }
+    );
 
-      if (findError) {
-        setErrorMsg(`Database lookup failed: ${findError.message}`);
-        setSubmitting(false);
-        return;
-      }
+    setSubmitting(false);
 
-      if (existingStudent?.id) {
-        const { error: updateError } = await supabase
-          .from("students")
-          .update({
-            full_name: cleanName,
-            father_name: cleanFather,
-            address: cleanAddress,
-            masjid_name: activeMasjid,
-            course_name: activeCourse,
-            marks: null,
-            total_marks: settings.totalMarks,
-            test_completed: false,
-          })
-          .eq("id", existingStudent.id);
-
-        if (updateError) {
-          setErrorMsg(`Could not update student record: ${updateError.message}`);
-          setSubmitting(false);
-          return;
-        }
-      } else {
-        const studentId = `stu_${Date.now()}`;
-        const { error: insertError } = await supabase.from("students").insert({
-          id: studentId,
-          full_name: cleanName,
-          father_name: cleanFather,
-          phone: cleanPhone,
-          address: cleanAddress,
-          masjid_name: activeMasjid,
-          course_name: activeCourse,
-          marks: null,
-          total_marks: settings.totalMarks,
-          test_completed: false,
-        });
-
-        if (insertError) {
-          setErrorMsg(`Could not save student record: ${insertError.message}`);
-          setSubmitting(false);
-          return;
-        }
-      }
-
-      sessionStorage.setItem("current_student_phone", cleanPhone);
-      router.push("/test");
-    } catch {
-      setErrorMsg("Network or unexpected error occurred. Please try again.");
-      setSubmitting(false);
+    if (error) {
+      setErrorMsg(`Could not save student record: ${error.message}`);
+      return;
     }
+
+    sessionStorage.setItem("current_student_phone", cleanPhone);
+    router.push("/test");
   };
 
   return (
     <main className="page-shell">
-      <section className="assessment-card">
-        <div className="course-badge">
-          {settings.masjidName} • {settings.courseName}
+      <div className="assessment-card">
+        <div>
+          <p className="course-badge">
+            {settings.masjidName} • {settings.courseName}
+          </p>
+          <h1 className="assessment-title">{settings.heading}</h1>
+          <p className="meta-row">
+            Total Marks: {settings.totalMarks} | Passing Marks: {settings.passingMarks}
+          </p>
         </div>
-        <h1 className="assessment-title">{settings.heading}</h1>
-        <p className="meta-row">
-          Total Marks: {settings.totalMarks} | Passing Marks: {settings.passingMarks}
-        </p>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit}>
           {errorMsg && <div className="error-box">{errorMsg}</div>}
 
           <div className="form-group">
-            <label htmlFor="fullName" className="form-label">
-              Full Name
-            </label>
+            <label className="form-label">Full Name</label>
             <input
-              id="fullName"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -168,11 +124,8 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="fatherName" className="form-label">
-              Father Name
-            </label>
+            <label className="form-label">Father Name</label>
             <input
-              id="fatherName"
               type="text"
               value={fatherName}
               onChange={(e) => setFatherName(e.target.value)}
@@ -183,11 +136,8 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="phone" className="form-label">
-              Phone Number
-            </label>
+            <label className="form-label">Phone Number</label>
             <input
-              id="phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -198,12 +148,9 @@ export default function HomePage() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="address" className="form-label">
-              Address
-            </label>
+            <label className="form-label">Address</label>
             <textarea
-              id="address"
-              rows={3}
+              rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Enter complete address"
@@ -216,7 +163,7 @@ export default function HomePage() {
             {submitting ? "Saving..." : "Start Test"}
           </button>
         </form>
-      </section>
+      </div>
     </main>
   );
 }
