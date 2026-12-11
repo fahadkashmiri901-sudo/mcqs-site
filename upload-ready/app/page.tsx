@@ -15,12 +15,12 @@ interface ExamSettings {
 const DEFAULT_SETTINGS: ExamSettings = {
   masjidName: "Jamia Masjid Al-Noor",
   courseName: "Tajweed Course",
-  heading: "Final Course Assessment",
+  heading: "Student Sign Up",
   totalMarks: 10,
   passingMarks: 5,
 };
 
-export default function HomePage() {
+export default function StudentSignUpPage() {
   const router = useRouter();
 
   const [settings, setSettings] = useState<ExamSettings>(DEFAULT_SETTINGS);
@@ -56,8 +56,12 @@ export default function HomePage() {
     e.preventDefault();
     setErrorMsg("");
 
+    const cleanName = fullName.trim();
+    const cleanFather = fatherName.trim();
     const cleanPhone = phone.trim();
-    if (!fullName.trim() || !fatherName.trim() || !cleanPhone || !address.trim()) {
+    const cleanAddress = address.trim();
+
+    if (!cleanName || !cleanFather || !cleanPhone || !cleanAddress) {
       setErrorMsg("Please fill out all required fields.");
       return;
     }
@@ -71,10 +75,10 @@ export default function HomePage() {
     const { error } = await supabase.from("students").upsert(
       {
         id: studentId,
-        full_name: fullName.trim(),
-        father_name: fatherName.trim(),
+        full_name: cleanName,
+        father_name: cleanFather,
         phone: cleanPhone,
-        address: address.trim(),
+        address: cleanAddress,
         masjid_name: activeMasjid,
         course_name: activeCourse,
         marks: null,
@@ -160,7 +164,7 @@ export default function HomePage() {
           </div>
 
           <button type="submit" disabled={submitting} className="submit-btn">
-            {submitting ? "Saving..." : "Start Test"}
+            {submitting ? "Signing up..." : "Sign Up & Start Test"}
           </button>
         </form>
       </div>
