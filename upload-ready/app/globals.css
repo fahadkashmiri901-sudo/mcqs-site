@@ -1,4 +1,6 @@
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -7,9 +9,11 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background-color: #f3f6f4;
+  background-color: #f2f6f4;
   color: #16221b;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 .page-shell {
@@ -17,25 +21,28 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  padding: 28px 16px;
+  background: radial-gradient(circle at top, #e6f0ea 0%, #f2f6f4 60%);
 }
 
 .assessment-card {
   width: 100%;
   max-width: 520px;
   background: #ffffff;
-  border: 1px solid #dce5df;
-  border-radius: 16px;
+  border: 1px solid #d9e4dd;
+  border-radius: 18px;
   padding: 28px 24px;
-  box-shadow: 0 12px 30px rgba(15, 35, 23, 0.08);
+  box-shadow: 0 14px 34px rgba(15, 35, 23, 0.08);
 }
 
 .course-badge {
   display: inline-block;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: #14532d;
   background: #dcfce7;
+  border: 1px solid #bbf7d0;
   padding: 6px 12px;
   border-radius: 999px;
   margin-bottom: 12px;
@@ -43,17 +50,30 @@ body {
 
 .assessment-title {
   margin: 0 0 8px;
-  font-size: 28px;
-  line-height: 1.2;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
   color: #0f172a;
 }
 
 .meta-row {
-  font-size: 14px;
-  color: #475569;
-  margin-bottom: 22px;
+  margin: 0 0 22px;
   padding-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #475569;
   border-bottom: 1px solid #e2e8f0;
+}
+
+.error-box {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
 }
 
 .form-group {
@@ -74,6 +94,7 @@ body {
   width: 100%;
   padding: 11px 14px;
   font-size: 15px;
+  font-family: inherit;
   color: #0f172a;
   background: #f8fafc;
   border: 1px solid #cbd5e1;
@@ -82,11 +103,16 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #94a3b8;
+}
+
 .form-input:focus,
 .form-textarea:focus {
   background: #ffffff;
   border-color: #15803d;
-  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
 }
 
 .form-textarea {
@@ -100,18 +126,37 @@ body {
   padding: 13px 18px;
   font-size: 16px;
   font-weight: 600;
+  font-family: inherit;
   color: #ffffff;
   background: #15803d;
   border: none;
   border-radius: 10px;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease;
+  box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22);
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
 
-.submit-btn:hover {
+.submit-btn:hover:not(:disabled) {
   background: #166534;
+  box-shadow: 0 6px 16px rgba(21, 128, 61, 0.28);
 }
 
-.submit-btn:active {
+.submit-btn:active:not(:disabled) {
   transform: scale(0.99);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .assessment-card {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  .assessment-title {
+    font-size: 22px;
+  }
 }
