@@ -96,8 +96,8 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f3f6fc] py-10 px-4">
-      <div className="max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+    <main className="min-h-screen bg-[#f3f6fc] py-10 px-4 flex items-center justify-center">
+      <div className="w-full max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
         <div className="bg-[#153c75] text-white p-7">
           <p className="text-blue-200 text-xs font-semibold uppercase tracking-wider">
             {settings.masjidName} • {settings.courseName}
@@ -116,65 +116,81 @@ export default function HomePage() {
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="fullName"
+              className="block text-sm font-semibold text-slate-700 mb-1"
+            >
               Full Name
             </label>
             <input
+              id="fullName"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Enter student full name"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="fatherName"
+              className="block text-sm font-semibold text-slate-700 mb-1"
+            >
               Father Name
             </label>
             <input
+              id="fatherName"
               type="text"
               value={fatherName}
               onChange={(e) => setFatherName(e.target.value)}
               placeholder="Enter father name"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="phone"
+              className="block text-sm font-semibold text-slate-700 mb-1"
+            >
               Phone Number
             </label>
             <input
+              id="phone"
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="03XX-XXXXXXX"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="address"
+              className="block text-sm font-semibold text-slate-700 mb-1"
+            >
               Address
             </label>
             <textarea
+              id="address"
               rows={2}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Enter complete address"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white resize-none"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white resize-none transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-[#174b91] hover:bg-[#10376e] disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition shadow-md"
+            className="w-full bg-[#174b91] hover:bg-[#10376e] disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition shadow-md cursor-pointer"
           >
             {submitting ? "Saving..." : "Start Test"}
           </button>
