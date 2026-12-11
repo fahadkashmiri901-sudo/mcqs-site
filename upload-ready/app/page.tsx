@@ -96,30 +96,21 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f3f6fc] py-10 px-4 flex items-center justify-center">
-      <div className="w-full max-w-xl mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-        <div className="bg-[#153c75] text-white p-7">
-          <p className="text-blue-200 text-xs font-semibold uppercase tracking-wider">
-            {settings.masjidName} • {settings.courseName}
-          </p>
-          <h1 className="text-2xl font-bold mt-1">{settings.heading}</h1>
-          <p className="text-blue-100 text-xs mt-2">
-            Total Marks: {settings.totalMarks} | Passing Marks: {settings.passingMarks}
-          </p>
+    <main className="page-shell">
+      <section className="assessment-card">
+        <div className="course-badge">
+          {settings.masjidName} • {settings.courseName}
         </div>
+        <h1 className="assessment-title">{settings.heading}</h1>
+        <p className="meta-row">
+          Total Marks: {settings.totalMarks} | Passing Marks: {settings.passingMarks}
+        </p>
 
-        <form onSubmit={handleSubmit} className="p-7 space-y-4">
-          {errorMsg && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {errorMsg}
-            </div>
-          )}
+        <form onSubmit={handleSubmit}>
+          {errorMsg && <div className="error-box">{errorMsg}</div>}
 
-          <div>
-            <label
-              htmlFor="fullName"
-              className="block text-sm font-semibold text-slate-700 mb-1"
-            >
+          <div className="form-group">
+            <label htmlFor="fullName" className="form-label">
               Full Name
             </label>
             <input
@@ -129,15 +120,12 @@ export default function HomePage() {
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Enter student full name"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="fatherName"
-              className="block text-sm font-semibold text-slate-700 mb-1"
-            >
+          <div className="form-group">
+            <label htmlFor="fatherName" className="form-label">
               Father Name
             </label>
             <input
@@ -147,15 +135,12 @@ export default function HomePage() {
               onChange={(e) => setFatherName(e.target.value)}
               placeholder="Enter father name"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="phone"
-              className="block text-sm font-semibold text-slate-700 mb-1"
-            >
+          <div className="form-group">
+            <label htmlFor="phone" className="form-label">
               Phone Number
             </label>
             <input
@@ -165,37 +150,30 @@ export default function HomePage() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="03XX-XXXXXXX"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white transition"
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="address"
-              className="block text-sm font-semibold text-slate-700 mb-1"
-            >
+          <div className="form-group">
+            <label htmlFor="address" className="form-label">
               Address
             </label>
             <textarea
               id="address"
-              rows={2}
+              rows={3}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Enter complete address"
               required
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-600 focus:bg-white resize-none transition"
+              className="form-textarea"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full bg-[#174b91] hover:bg-[#10376e] disabled:opacity-60 text-white font-semibold py-3 rounded-lg transition shadow-md cursor-pointer"
-          >
+          <button type="submit" disabled={submitting} className="submit-btn">
             {submitting ? "Saving..." : "Start Test"}
           </button>
         </form>
-      </div>
+      </section>
     </main>
   );
 }
