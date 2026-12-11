@@ -33,22 +33,26 @@ export default function HomePage() {
 
   useEffect(() => {
     async function loadSettings() {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("exam_settings")
         .select("*")
         .eq("id", "default")
         .maybeSingle();
 
-      if (data) {
+      if (!error && data) {
         setSettings({
-          masjidName: data.masjid_name || DEFAULT_SETTINGS.masjidName,
-          courseName: data.course_name || DEFAULT_SETTINGS.courseName,
-          heading: data.heading || DEFAULT_SETTINGS.heading,
+          masjidName: data.masjid_name?.trim() || DEFAULT_SETTINGS.masjidName,
+          courseName: data.course_name?.trim() || DEFAULT_SETTINGS.courseName,
+          heading: data.heading?.trim() || DEFAULT_SETTINGS.heading,
           totalMarks: Number(data.total_marks) || DEFAULT_SETTINGS.totalMarks,
-          passingMarks: Number(data.passing_marks) ?? DEFAULT_SETTINGS.passingMarks,
+          passingMarks:
+            data.passing_marks !== null && data.passing_marks !== undefined
+              ? Number(data.passing_marks)
+              : DEFAULT_SETTINGS.passingMarks,
         });
       }
     }
+
     loadSettings();
   }, []);
 
@@ -56,43 +60,82 @@ export default function HomePage() {
     e.preventDefault();
     setErrorMsg("");
 
+    const cleanName = fullName.trim();
+    const cleanFather = fatherName.trim();
     const cleanPhone = phone.trim();
-    if (!fullName.trim() || !fatherName.trim() || !cleanPhone || !address.trim()) {
+    const cleanAddress = address.trim();
+
+    if (!cleanName || !cleanFather || !cleanPhone || !cleanAddress) {
       setErrorMsg("Please fill out all required fields.");
       return;
     }
 
     setSubmitting(true);
 
-    const studentId = `stu_${Date.now()}`;
-    const activeMasjid = settings.masjidName.trim() || DEFAULT_SETTINGS.masjidName;
-    const activeCourse = settings.courseName.trim() || DEFAULT_SETTINGS.courseName;
+    try {
+      const activeMasjid = settings.masjidName.trim() || DEFAULT_SETTINGS.masjidName;
+      const activeCourse = settings.courseName.trim() || DEFAULT_SETTINGS.courseName;
 
-    const { error } = await supabase.from("students").upsert(
-      {
-        id: studentId,
-        full_name: fullName.trim(),
-        father_name: fatherName.trim(),
-        phone: cleanPhone,
-        address: address.trim(),
-        masjid_name: activeMasjid,
-        course_name: activeCourse,
-        marks: null,
-        total_marks: settings.totalMarks,
-        test_completed: false,
-      },
-      { onConflict: "phone" }
-    );
+      const { data: existingStudent, error: findError } = await supabase
+        .from("students")
+        .select("id")
+        .eq("phone", cleanPhone)
+        .maybeSingle();
 
-    setSubmitting(false);
+      if (findError) {
+        setErrorMsg(`Database lookup failed: ${findError.message}`);
+        setSubmitting(false);
+        return;
+      }
 
-    if (error) {
-      setErrorMsg("Could not save student record. Please try again.");
-      return;
+      if (existingStudent?.id) {
+        const { error: updateError } = await supabase
+          .from("students")
+          .update({
+            full_name: cleanName,
+            father_name: cleanFather,
+            address: cleanAddress,
+            masjid_name: activeMasjid,
+            course_name: activeCourse,
+            marks: null,
+            total_marks: settings.totalMarks,
+            test_completed: false,
+          })
+          .eq("id", existingStudent.id);
+
+        if (updateError) {
+          setErrorMsg(`Could not update student record: ${updateError.message}`);
+          setSubmitting(false);
+          return;
+        }
+      } else {
+        const studentId = `stu_${Date.now()}`;
+        const { error: insertError } = await supabase.from("students").insert({
+          id: studentId,
+          full_name: cleanName,
+          father_name: cleanFather,
+          phone: cleanPhone,
+          address: cleanAddress,
+          masjid_name: activeMasjid,
+          course_name: activeCourse,
+          marks: null,
+          total_marks: settings.totalMarks,
+          test_completed: false,
+        });
+
+        if (insertError) {
+          setErrorMsg(`Could not save student record: ${insertError.message}`);
+          setSubmitting(false);
+          return;
+        }
+      }
+
+      sessionStorage.setItem("current_student_phone", cleanPhone);
+      router.push("/test");
+    } catch {
+      setErrorMsg("Network or unexpected error occurred. Please try again.");
+      setSubmitting(false);
     }
-
-    sessionStorage.setItem("current_student_phone", cleanPhone);
-    router.push("/test");
   };
 
   return (
@@ -106,7 +149,7 @@ export default function HomePage() {
           Total Marks: {settings.totalMarks} | Passing Marks: {settings.passingMarks}
         </p>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} noValidate>
           {errorMsg && <div className="error-box">{errorMsg}</div>}
 
           <div className="form-group">
